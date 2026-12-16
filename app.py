@@ -10,7 +10,8 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     f1_score,
-    average_precision_score
+    average_precision_score,
+    precision_recall_curve
 )
 
 # Page configuration
@@ -45,6 +46,39 @@ def evaluate_model(_model, features, labels):
     return predictions, probabilities
 
 predictions, probabilities = evaluate_model(model, X, y)
+
+# Sidebar
+with st.sidebar:
+    st.title("💳 Fraud Detection")
+    st.markdown("**Banking Fraud Detection and Risk Analysis System**")
+    st.divider()
+
+    st.markdown("**About the Project**")
+    st.write(
+        "This system uses a Random Forest machine learning model "
+        "to detect fraudulent credit card transactions."
+    )
+
+    st.divider()
+
+    st.markdown("**Dataset**")
+    st.write("Kaggle — Credit Card Fraud Detection (ULB)")
+    st.write("284,807 transactions | 492 fraud cases")
+
+    st.divider()
+
+    st.markdown("**Model**")
+    st.write("Algorithm: Random Forest Classifier")
+    st.write("Trees: 100 estimators")
+    st.write("Train / Test split: 80% / 20%")
+    st.write("Class weight: balanced_subsample")
+
+    st.divider()
+
+    st.markdown("**Risk Levels**")
+    st.success("Low — below 30% fraud probability")
+    st.warning("Medium — 30% to 70% fraud probability")
+    st.error("High — above 70% fraud probability")
 
 # Dashboard heading
 st.title("Banking Fraud Detection and Risk Analysis System")
@@ -103,7 +137,7 @@ with tab2:
     actual = int(y.iloc[index])
 
     st.write("Selected Transaction Details")
-    st.dataframe(transaction, use_container_width=True)
+    st.dataframe(transaction, width="stretch")
 
     if st.button("Analyze Transaction"):
         probability = model.predict_proba(transaction)[0][1]
@@ -236,4 +270,39 @@ with tab3:
         "The features V1-V28 are anonymized. "
         "Importance does not imply causation."
     )
+
+    # Precision-Recall Curve
+    st.divider()
+
+    st.subheader("Precision-Recall Curve")
+
+    precision_vals, recall_vals, _ = precision_recall_curve(y, probabilities)
+
+    fig3, ax3 = plt.subplots(figsize=(8, 5))
+
+    ax3.plot(
+        recall_vals,
+        precision_vals,
+        color="steelblue",
+        linewidth=2
+    )
+
+    ax3.set_xlabel("Recall")
+    ax3.set_ylabel("Precision")
+    ax3.set_title("Precision-Recall Curve")
+    ax3.set_xlim([0.0, 1.0])
+    ax3.set_ylim([0.0, 1.05])
+    ax3.grid(True, linestyle="--", alpha=0.5)
+
+    st.pyplot(fig3)
+    plt.close(fig3)
+
+    st.write(
+        "This curve shows the trade-off between precision and recall "
+        "at different classification thresholds. A curve that stays "
+        "high across recall values means the model performs well "
+        "even on the rare fraud class."
+    )
+
+    st.caption(f"Average Precision Score: {ap:.4f}")
 
